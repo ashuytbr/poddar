@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep the existing TanStack Start router and use individual file routes for each workspace and account page; this preserves framework compatibility and direct navigation.
+- Centralize external credentialed HTTP requests in the browser-safe API client; HttpOnly cookie sessions and CSRF validation remain the external service's responsibility.
+- Render configuration mode without simulated accounts or business records when no API address exists; this prevents unavailable services from appearing operational.
+- Use reusable workspace layouts and feature modules with all visual tokens in global CSS; this keeps the experience consistent across roles and viewports.
+- Use the QR library only with server-issued access links; never derive public tokens from database identifiers.
