@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ManagementPage } from "@/components/pix/management";
-export const Route = createFileRoute("/subscription")({
+export const Route = createFileRoute("/_authenticated/subscription")({
   head: () => ({
     meta: [
       { title: "Subscription · PODDAR PIX" },

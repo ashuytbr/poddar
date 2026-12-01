@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { HelpPage } from "@/components/pix/management";
-export const Route = createFileRoute("/help")({
+export const Route = createFileRoute("/_authenticated/help")({
   head: () => ({
     meta: [
       { title: "Help and support · PODDAR PIX" },

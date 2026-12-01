@@ -1,4 +1,4 @@
-import type { Role } from "./api/client";
+export type Role = "super_admin" | "photographer" | "event_manager" | "guest";
 export const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
 export function validatePhoto(file: Pick<File, "type" | "size">, maxBytes?: number): string | null {
   if (!allowedImageTypes.includes(file.type)) return "Choose a JPEG, PNG or WebP image.";

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ManagementPage } from "@/components/pix/management";
-export const Route = createFileRoute("/team")({
+export const Route = createFileRoute("/_authenticated/team")({
   head: () => ({
     meta: [
       { title: "Team · PODDAR PIX" },

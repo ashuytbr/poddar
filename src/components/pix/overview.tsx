@@ -18,7 +18,8 @@ import {
   CalendarDays,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { api, configured } from "@/lib/api/client";
+import { listEvents, totals } from "@/lib/pix-data";
+import { formatBytes } from "@/lib/validation";
 import { useAuth } from "@/features/auth";
 import { PageHeading, Workspace } from "./workspace";
 import { EmptyState, ErrorNotice } from "./shared";
@@ -27,24 +28,14 @@ import wedding from "@/assets/poddar-wedding.png.asset.json";
 export function OverviewPage() {
   const { user } = useAuth();
   const [create, setCreate] = useState(false);
-  const overview = useQuery({
-    queryKey: ["overview"],
-    queryFn: api.overview,
-    enabled: configured && Boolean(user),
-    retry: false,
-  });
-  const events = useQuery({
-    queryKey: ["events"],
-    queryFn: api.events,
-    enabled: configured && Boolean(user),
-    retry: false,
-  });
-  const data = overview.data;
+  const events = useQuery({ queryKey: ["events"], queryFn: listEvents });
+  const data = events.data ? totals(events.data) : undefined;
+  const pending = data ? data.photos - data.processed : 0;
   const metrics = [
-    { label: "Total events", value: data?.total_events, icon: Images },
-    { label: "Photographs uploaded", value: data?.total_photos, icon: Camera },
-    { label: "Faces recognized", value: data?.total_faces, icon: ScanFace },
-    { label: "Guest connections", value: data?.total_guest_sessions, icon: Users },
+    { label: "Total events", value: data?.events, icon: Images },
+    { label: "Photographs uploaded", value: data?.photos, icon: Camera },
+    { label: "Faces recognized", value: data?.faces, icon: ScanFace },
+    { label: "Guest connections", value: data?.guests, icon: Users },
   ];
   return (
     <Workspace>
@@ -89,7 +80,6 @@ export function OverviewPage() {
           For the moments that matter
         </span>
       </section>
-      {overview.error && <ErrorNotice message={overview.error.message} />}
       <div className="metrics">
         {metrics.map((item) => (
           <div className="metric" key={item.label}>
@@ -101,7 +91,7 @@ export function OverviewPage() {
             </div>
             <div className="metric-value">{item.value?.toLocaleString() ?? "—"}</div>
             <div className="metric-note">
-              {configured ? "Across your workspace" : "Waiting for your first connection"}
+              Across your workspace
             </div>
           </div>
         ))}
@@ -112,7 +102,7 @@ export function OverviewPage() {
             <div className="section-heading">
               <div>
                 <h2>
-                  Recent events <span className="section-count">{events.data?.total ?? "—"}</span>
+                  Recent events <span className="section-count">{events.data?.length ?? "—"}</span>
                 </h2>
                 <p>Your stories, all in one place.</p>
               </div>
@@ -123,9 +113,9 @@ export function OverviewPage() {
             </div>
             {events.error ? (
               <ErrorNotice message={events.error.message} />
-            ) : events.data?.items.length ? (
+            ) : events.data?.length ? (
               <div className="event-grid">
-                {events.data.items.slice(0, 3).map((event) => (
+                {events.data.slice(0, 3).map((event) => (
                   <EventCard key={event.id} event={event} />
                 ))}
               </div>
@@ -193,20 +183,20 @@ export function OverviewPage() {
             <div className="panel-title">
               <h3>Photo processing</h3>
               <span className="status-tag">
-                {configured ? "Awaiting uploads" : "Not connected"}
+                {pending > 0 ? "In progress" : "Up to date"}
               </span>
             </div>
             <div className="processing-empty">
               <CircleDashed size={23} />
-              <span>No photos in the queue</span>
+              <span>{pending > 0 ? `${pending} photos being analysed` : "No photos in the queue"}</span>
             </div>
             <div className="processing-info">
               <span>In progress</span>
-              <strong>—</strong>
+              <strong>{data ? pending : "—"}</strong>
             </div>
             <div className="processing-info">
               <span>Ready for guests</span>
-              <strong>—</strong>
+              <strong>{data?.processed ?? "—"}</strong>
             </div>
           </section>
           <section className="activity-panel">
@@ -215,8 +205,8 @@ export function OverviewPage() {
               <HardDrive size={15} />
             </div>
             <div className="storage-text">
-              <strong>{data ? (data.storage_bytes / 1024 ** 3).toFixed(1) : "—"}</strong>
-              <span>GB used</span>
+              <strong>{data ? formatBytes(data.bytes) : "—"}</strong>
+              <span>used</span>
             </div>
             <div className="storage-bar" />
             <div className="storage-caption">
@@ -232,7 +222,8 @@ export function OverviewPage() {
             <div className="activity-placeholder">
               <Clock3 size={20} />
               <div>
-                No activity yet<p>Your studio’s story will unfold here.</p>
+                {data && data.guests > 0 ? `${data.guests} guest searches` : "No activity yet"}
+                <p>{data && data.guests > 0 ? `${data.downloads} downloads so far` : "Your studio’s story will unfold here."}</p>
               </div>
             </div>
           </section>

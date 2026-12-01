@@ -1,8 +1,11 @@
 # PODDAR PIX
 
-- [ ] Premium responsive photographer workspace and all navigation pages
-- [ ] External cookie-auth API integration and account screens
-- [ ] Studio/events, upload queue, guest consent/gallery and admin integration screens
-- [ ] Validation, permission and API contract tests
-- [ ] External deployment configuration and integration documentation
-- [ ] Live FastAPI, R2, recognition, SMTP and billing integration — blocked on external service deployment and credentials
+- [x] Premium responsive workspace and navigation pages
+- [ ] Sign-in, registration, recovery on Lovable Cloud with protected pages
+- [ ] Studio, team, events, QR codes on Lovable Cloud
+- [ ] Private photo uploads with in-browser face detection
+- [ ] Guest consent, selfie matching and gallery scoped to one event
+- [ ] Storage, guest activity, admin overview with real numbers
+- [ ] Tests and browser check
+- [x] Super admin assignment for ashuytbr@gmail.com at sign-up
+- [ ] Billing and plans — waiting on real prices and a payment provider

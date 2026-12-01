@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { UploadsPage } from "@/components/pix/uploads";
-export const Route = createFileRoute("/uploads")({
+export const Route = createFileRoute("/_authenticated/uploads")({
   head: () => ({
     meta: [
       { title: "Upload photographs · PODDAR PIX" },

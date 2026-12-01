@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { StudioPage } from "@/components/pix/settings";
-export const Route = createFileRoute("/studio")({
+export const Route = createFileRoute("/_authenticated/studio")({
   head: () => ({
     meta: [
       { title: "My studio · PODDAR PIX" },

@@ -6,12 +6,12 @@ export const Route = createFileRoute("/register")({
       { title: "Create an account · PODDAR PIX" },
       {
         name: "description",
-        content: "Create an account securely with your independent photography service.",
+        content: "Create an account securely for your PODDAR PIX account.",
       },
       { property: "og:title", content: "Create an account · PODDAR PIX" },
       {
         property: "og:description",
-        content: "Create an account securely with your independent photography service.",
+        content: "Create an account securely for your PODDAR PIX account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

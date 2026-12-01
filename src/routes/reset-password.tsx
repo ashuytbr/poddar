@@ -6,12 +6,12 @@ export const Route = createFileRoute("/reset-password")({
       { title: "Reset your password · PODDAR PIX" },
       {
         name: "description",
-        content: "Reset your password securely with your independent photography service.",
+        content: "Reset your password securely for your PODDAR PIX account.",
       },
       { property: "og:title", content: "Reset your password · PODDAR PIX" },
       {
         property: "og:description",
-        content: "Reset your password securely with your independent photography service.",
+        content: "Reset your password securely for your PODDAR PIX account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -1,4 +1,5 @@
-import { Link, useLocation } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
@@ -21,14 +22,13 @@ import {
   LogOut,
   ShieldCheck,
   Camera,
-  Plug,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { api, configured } from "@/lib/api/client";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/features/auth";
-import { Brand, ErrorNotice, Loading, Modal } from "./shared";
+import { Brand, Loading, Modal } from "./shared";
 const nav = [
-  { label: "Overview", to: "/", icon: LayoutDashboard },
+  { label: "Overview", to: "/dashboard", icon: LayoutDashboard },
   { label: "My Studio", to: "/studio", icon: Building2 },
   { label: "Events", to: "/events", icon: Images },
   { label: "Upload Photos", to: "/uploads", icon: Upload },
@@ -47,7 +47,9 @@ export function Workspace({
   children: ReactNode;
   title?: string;
 }) {
-  const { user, loading, error, refresh } = useAuth();
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const location = useLocation();
   const [mobile, setMobile] = useState(false);
   const [notifications, setNotifications] = useState(false);
@@ -55,37 +57,15 @@ export function Workspace({
   const [searchText, setSearchText] = useState("");
   const [account, setAccount] = useState(false);
   if (loading) return <Loading />;
-  if (configured && !user)
-    return (
-      <div className="auth-gate">
-        <Brand />
-        {error && <ErrorNotice message={error} />}
-        <h1>Your studio awaits.</h1>
-        <p>Sign in to your PODDAR PIX account.</p>
-        <Button asChild>
-          <Link to="/login">
-            Sign in <ArrowUpRight />
-          </Link>
-        </Button>
-      </div>
-    );
-  if (user?.suspended)
-    return (
-      <div className="auth-gate">
-        <Brand />
-        <h1>Account suspended</h1>
-        <p>Please contact your platform administrator.</p>
-      </div>
-    );
   const permitted =
     user?.role === "event_manager"
-      ? nav.filter((item) => ["/", "/events", "/uploads", "/guests"].includes(item.to))
+      ? nav.filter((item) => ["/dashboard", "/events", "/uploads", "/guests"].includes(item.to))
       : nav;
   return (
     <div className="workspace">
       <aside className={`sidebar ${mobile ? "sidebar-open" : ""}`}>
         <div className="sidebar-brand">
-          <Link to="/" aria-label="PODDAR PIX home">
+          <Link to="/dashboard" aria-label="PODDAR PIX home">
             <Brand />
           </Link>
           <Button
@@ -103,8 +83,8 @@ export function Workspace({
             <Camera size={18} />
           </div>
           <div>
-            <strong>{user ? "Your workspace" : "Your photography studio"}</strong>
-            <span>{user ? user.role.replace("_", " ") : "Workspace setup"}</span>
+            <strong>{user?.studioName ?? "Your photography studio"}</strong>
+            <span>{user ? user.role.replace("_", " ") : "Workspace"}</span>
           </div>
           <ChevronDown size={15} />
         </div>
@@ -120,8 +100,7 @@ export function Workspace({
               <Link to={item.to} onClick={() => setMobile(false)}>
                 <item.icon size={18} />
                 {item.label}
-                {item.to === "/uploads" && <span className="nav-new">NEW</span>}
-              </Link>
+                              </Link>
             </Button>
           ))}
         </nav>
@@ -219,25 +198,13 @@ export function Workspace({
               onClick={() => setAccount(true)}
             >
               <span className="account-avatar">
-                {user?.display_name?.slice(0, 2).toUpperCase() ?? "PX"}
+                {(user?.display_name || user?.email || "PX").slice(0, 2).toUpperCase()}
               </span>
               <ChevronDown size={13} />
             </Button>
           </div>
         </header>
         <main className="page-content">
-          {!configured && (
-            <div className="setup-strip">
-              <span>
-                <Plug size={14} />
-                <strong>Workspace setup</strong>
-                <span className="setup-copy">Your external service isn’t connected yet.</span>
-              </span>
-              <Link to="/settings">
-                Connect API <ArrowUpRight size={13} />
-              </Link>
-            </div>
-          )}
           {children}
         </main>
         <footer className="workspace-footer">
@@ -253,9 +220,7 @@ export function Workspace({
           <Bell size={28} />
           <h3>You’re all caught up</h3>
           <p>
-            {configured
-              ? "No new notifications."
-              : "Notifications will appear once your service is connected."}
+No new notifications.
           </p>
         </div>
       </Modal>
@@ -284,10 +249,10 @@ export function Workspace({
       <Modal
         open={account}
         onClose={() => setAccount(false)}
-        title={user?.display_name ?? "Your account"}
+        title={user?.display_name || "Your account"}
       >
         <p className="text-muted-foreground">
-          {user?.email ?? "Connect your API and sign in to manage your account."}
+          {user?.email}
         </p>
         <Button asChild variant="outline">
           <Link to="/settings" onClick={() => setAccount(false)}>
@@ -295,30 +260,18 @@ export function Workspace({
             Account settings
           </Link>
         </Button>
-        {user ? (
-          <Button
-            variant="outline"
-            onClick={async () => {
-              try {
-                await api.logout();
-                await refresh();
-                setAccount(false);
-              } catch {
-                setAccount(false);
-              }
-            }}
-          >
-            <LogOut />
-            Sign out
-          </Button>
-        ) : (
-          <Button asChild>
-            <Link to="/login">
-              <LogOut />
-              Sign in
-            </Link>
-          </Button>
-        )}
+        <Button
+          variant="outline"
+          onClick={async () => {
+            await queryClient.cancelQueries();
+            queryClient.clear();
+            await supabase.auth.signOut();
+            await navigate({ to: "/auth", replace: true });
+          }}
+        >
+          <LogOut />
+          Sign out
+        </Button>
       </Modal>
     </div>
   );
